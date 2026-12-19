@@ -85,6 +85,10 @@ header{padding:14px 18px 16px;box-shadow:0 3px 16px rgba(11,74,68,.18)}
 .hsub{font-size:13.5px;margin-top:3px}
 .score{font-size:13px;gap:8px}
 .pill{padding:4px 12px}
+.pillx{cursor:pointer;font:inherit;color:inherit;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 12px}
+.pillx.on{background:#ffd9d9;color:#8a1c1c;border-color:#f3b4b4;font-weight:700}
+.pillx[disabled]{opacity:.55;cursor:default}
+.chipfilter{background:#8a1c1c;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px}
 .bar{height:8px;margin-top:12px}
 main{max-width:860px;padding:20px 16px 0}
 .grid{gap:16px}
@@ -205,24 +209,33 @@ function renderChapter(cid, chId, tab){
   if (tab === "p" && !hasP) tab = "q";
   const list = (tab === "p") ? (ch.p||[]) : (ch.q||[]);
   const key = qKey(cid, chId, tab);
-  if (!store.pos[key]) store.pos[key] = 0;
-  let pos = Math.min(store.pos[key], Math.max(list.length-1,0));
   const answers = store.ans[key] || (store.ans[key] = {});
+  if (!store.filter) store.filter = {};
   $("htitle").textContent = c.name + " · " + ch.n;
   $("hsub").textContent = ch.name;
   $("bottom").style.display = list.length ? "flex" : "none";
-  let okCount = 0, noCount = 0;
-  list.forEach((x,i)=>{ if (x.fill) return; const v = answers[i]; if (v === undefined) return; if (v === ansOf(x)) okCount++; else noCount++; });
-  $("score").innerHTML = '<span class="pill">✔ '+okCount+'</span><span class="pill">✘ '+noCount+'</span>';
+  let okCount = 0, noCount = 0; const wrongIdx = [];
+  list.forEach((x,i)=>{ if (x.fill) return; const v = answers[i]; if (v === undefined) return; if (v === ansOf(x)) okCount++; else { noCount++; wrongIdx.push(i); } });
+  let onlyWrong = !!store.filter[key] && wrongIdx.length > 0;
+  if (store.filter[key] && wrongIdx.length === 0) { store.filter[key] = false; save(); }
+  const idxList = onlyWrong ? wrongIdx.slice() : list.map(function(_,i){ return i; });
+  const pkey = onlyWrong ? key + "|x" : key;
+  if (!store.pos[pkey]) store.pos[pkey] = 0;
+  let pos = Math.min(store.pos[pkey], Math.max(idxList.length-1,0));
+  const qi = idxList.length ? idxList[pos] : 0;
+  $("score").innerHTML = '<span class="pill">✔ '+okCount+'</span>' +
+    (noCount > 0 ? '<button type="button" class="pillx'+(onlyWrong?" on":"")+'" id="xonly" title="اعرضي الأسئلة الغلط بس">✘ '+noCount+'</button>'
+                 : '<span class="pill">✘ 0</span>');
   $("barwrap").style.display = "block";
-  $("bar").style.width = (list.length ? Math.round(((pos+1)/list.length)*100) : 0) + "%";
+  $("bar").style.width = (idxList.length ? Math.round(((pos+1)/idxList.length)*100) : 0) + "%";
   const tabs = hasP
     ? '<div class="tabs"><button class="tab '+(tab==="q"?"on":"")+'" data-tab="q">أسئلة الشابتر</button><button class="tab '+(tab==="p"?"on":"")+'" data-tab="p">'+(ch.ptitle||"Tracing")+'</button></div>'
     : '';
   const sumHtml = "";
   if (!list.length){ $("main").innerHTML = sumHtml + tabs + '<div class="card"><div class="empty">—</div></div>'; return; }
-  const q = list[pos];
-  const chosen = answers[pos];
+  if (!idxList.length){ $("main").innerHTML = sumHtml + tabs + '<div class="card"><div class="empty">—</div></div>'; return; }
+  const q = list[qi];
+  const chosen = answers[qi];
   const answered = chosen !== undefined;
   const opts = q.fill ? (answered ? "" : '<button class="btn primary" id="revealBtn" type="button">اعرضي الإجابة</button>')
     : optsOf(q).map((o,i)=>{
@@ -235,25 +248,27 @@ function renderChapter(cid, chId, tab){
     ? '<div class="fb show ok"><div class="v en" style="direction:ltr">'+esc(q.a)+'</div><div class="why">'+esc(q.w)+'</div></div>'
     : '<div class="fb show '+(chosen===ansOf(q)?"ok":"no")+'"><div class="v">'+(chosen===ansOf(q)?"صح":"غلط")+'</div><div class="why">'+esc(q.w)+'</div></div>');
   $("main").innerHTML = sumHtml + tabs +
-    '<div class="card"><div class="qtop"><span class="badge" dir="ltr">'+(pos+1)+' / '+list.length+'</span>'+(q.t?'<span class="badge en">'+esc(q.t)+'</span>':'')+'</div>'+
+    '<div class="card"><div class="qtop"><span class="badge" dir="ltr">'+(pos+1)+' / '+idxList.length+'</span>'+(onlyWrong?'<span class="chipfilter">غلط بس</span>':'')+(q.t?'<span class="badge en">'+esc(q.t)+'</span>':'')+'</div>'+
     codeBlock +
     '<div class="qtext en">'+esc(q.q)+'</div>'+
     '<div class="opts">'+opts+'</div>'+fb+'</div>';
   $("btnPrev").disabled = pos === 0;
-  $("btnNext").disabled = pos >= list.length-1;
+  $("btnNext").disabled = pos >= idxList.length-1;
   document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ location.hash = "#/c/"+cid+"/"+chId+(b.dataset.tab==="p"?"/p":""); });
   document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
-    if (answers[pos] !== undefined) return;
-    answers[pos] = +b.dataset.opt; save(); renderChapter(cid, chId, tab);
+    if (answers[qi] !== undefined) return;
+    answers[qi] = +b.dataset.opt; save(); renderChapter(cid, chId, tab);
   });
+  const xb = document.getElementById("xonly");
+  if (xb) xb.onclick = ()=>{ store.filter[key] = !store.filter[key]; store.pos[onlyWrong ? key : key + "|x"] = 0; save(); renderChapter(cid, chId, tab); };
   const rb = document.getElementById("revealBtn");
-  if (rb) rb.onclick = ()=>{ answers[pos] = 0; save(); renderChapter(cid, chId, tab); };
+  if (rb) rb.onclick = ()=>{ answers[qi] = 0; save(); renderChapter(cid, chId, tab); };
 }
 function ansOf(q){ return q.tf ? (q.a ? 1 : 0) : q.a; }
 function optsOf(q){ return q.tf ? ["True","False"] : (q.o||[]); }
 window.addEventListener("hashchange", ()=>{ const r = route(); if (r.view==="hub") renderHub(); else if (r.view==="course") renderCourse(r.cid); else renderChapter(r.cid, r.ch, r.tab); window.scrollTo(0,0); });
-$("btnPrev").onclick = ()=>{ const r = route(); if (r.view!=="chapter") return; const key=qKey(r.cid,r.ch,r.tab); store.pos[key]=Math.max(0,(store.pos[key]||0)-1); save(); renderChapter(r.cid,r.ch,r.tab); };
-$("btnNext").onclick = ()=>{ const r = route(); if (r.view!=="chapter") return; const key=qKey(r.cid,r.ch,r.tab); store.pos[key]=(store.pos[key]||0)+1; save(); renderChapter(r.cid,r.ch,r.tab); };
+$("btnPrev").onclick = ()=>{ const r = route(); if (r.view!=="chapter") return; const key=qKey(r.cid,r.ch,r.tab); const pk=(store.filter&&store.filter[key])?key+"|x":key; store.pos[pk]=Math.max(0,(store.pos[pk]||0)-1); save(); renderChapter(r.cid,r.ch,r.tab); };
+$("btnNext").onclick = ()=>{ const r = route(); if (r.view!=="chapter") return; const key=qKey(r.cid,r.ch,r.tab); const pk=(store.filter&&store.filter[key])?key+"|x":key; store.pos[pk]=(store.pos[pk]||0)+1; save(); renderChapter(r.cid,r.ch,r.tab); };
 const r0 = route();
 if (r0.view==="hub") renderHub(); else if (r0.view==="course") renderCourse(r0.cid); else renderChapter(r0.cid, r0.ch, r0.tab);
 </script>
