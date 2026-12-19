@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1520" width="1000" height="1520" font-family="Noto Naskh Arabic, Segoe UI, Tahoma, Arial, sans-serif">
+<rect x="0" y="0" width="1000" height="1520" fill="#f2f7f5"/>
+<rect x="0" y="0" width="1000" height="92" fill="#0b4a44"/>
+<text x="960" y="46" text-anchor="end" fill="#ffffff" font-size="30" font-weight="700">الأساسيات والتعقيد</text>
+<text x="960" y="76" text-anchor="end" fill="#bfe0d8" font-size="20" direction="ltr">Chapter 1 · Introduction &amp; Complexity</text>
+<rect x="40" y="120" width="920" height="99" rx="16" fill="#ffffff" stroke="#dbe7e4" stroke-width="2"/>
+<rect x="914" y="108" width="46" height="26" rx="8" fill="#0b4a44"/>
+<text x="937" y="127" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" direction="ltr">1</text>
+<text x="900" y="154" text-anchor="end" fill="#0b4a44" font-size="27" font-weight="700">التعريف</text>
+<rect x="777" y="166" width="171" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="862.5" y="192" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Data Structure</text>
+<rect x="671" y="166" width="98" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="720.0" y="192" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">members</text>
+<rect x="40" y="235" width="920" height="99" rx="16" fill="#ffffff" stroke="#dbe7e4" stroke-width="2"/>
+<rect x="914" y="223" width="46" height="26" rx="8" fill="#0b4a44"/>
+<text x="937" y="242" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" direction="ltr">2</text>
+<text x="900" y="269" text-anchor="end" fill="#0b4a44" font-size="27" font-weight="700">الخوارزمية</text>
+<rect x="829" y="281" width="119" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="888.5" y="307" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Algorithm</text>
+<rect x="567" y="281" width="254" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="694.0" y="307" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">flowchart / pseudocode</text>
+<rect x="40" y="350" width="920" height="99" rx="16" fill="#ffffff" stroke="#dbe7e4" stroke-width="2"/>
+<rect x="914" y="338" width="46" height="26" rx="8" fill="#0b4a44"/>
+<text x="937" y="357" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" direction="ltr">3</text>
+<text x="900" y="384" text-anchor="end" fill="#0b4a44" font-size="27" font-weight="700">الفرق</text>
+<rect x="642" y="396" width="306" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="795.0" y="422" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Data Structure vs Algorithm</text>
+<rect x="40" y="465" width="920" height="99" rx="16" fill="#ffffff" stroke="#dbe7e4" stroke-width="2"/>
+<rect x="914" y="453" width="46" height="26" rx="8" fill="#0b4a44"/>
+<text x="937" y="472" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" direction="ltr">4</text>
+<text x="900" y="499" text-anchor="end" fill="#0b4a44" font-size="27" font-weight="700">الاحتياج</text>
+<rect x="798" y="511" width="150" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="873.0" y="537" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Growing data</text>
+<rect x="608" y="511" width="182" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="699.0" y="537" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Processor speed</text>
+<rect x="429" y="511" width="171" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="514.5" y="537" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Multiple users</text>
+<rect x="229" y="511" width="192" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="325.0" y="537" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Efficient search</text>
+<rect x="40" y="580" width="920" height="99" rx="16" fill="#ffffff" stroke="#dbe7e4" stroke-width="2"/>
+<rect x="914" y="568" width="46" height="26" rx="8" fill="#0b4a44"/>
+<text x="937" y="587" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" direction="ltr">5</text>
+<text x="900" y="614" text-anchor="end" fill="#0b4a44" font-size="27" font-weight="700">المزايا</text>
+<rect x="818" y="626" width="130" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="883.0" y="652" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Efficiency</text>
+<rect x="670" y="626" width="140" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="740.0" y="652" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Reusability</text>
+<rect x="40" y="695" width="920" height="99" rx="16" fill="#ffffff" stroke="#dbe7e4" stroke-width="2"/>
+<rect x="914" y="683" width="46" height="26" rx="8" fill="#0b4a44"/>
+<text x="937" y="702" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" direction="ltr">6</text>
+<text x="900" y="729" text-anchor="end" fill="#0b4a44" font-size="27" font-weight="700">الأنواع</text>
+<rect x="860" y="741" width="88" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="904.0" y="767" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Linear</text>
+<rect x="764" y="741" width="88" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="808.0" y="767" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Arrays</text>
+<rect x="606" y="741" width="150" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="681.0" y="767" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Linked Lists</text>
+<rect x="510" y="741" width="88" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="554.0" y="767" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Stacks</text>
+<rect x="414" y="741" width="88" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="458.0" y="767" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Queues</text>
+<rect x="276" y="741" width="130" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="341.0" y="767" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Non-linear</text>
+<rect x="190" y="741" width="78" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="229.0" y="767" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Trees</text>
+<rect x="94" y="741" width="88" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="138.0" y="767" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Graphs</text>
+<rect x="40" y="810" width="920" height="99" rx="16" fill="#ffffff" stroke="#dbe7e4" stroke-width="2"/>
+<rect x="914" y="798" width="46" height="26" rx="8" fill="#0b4a44"/>
+<text x="937" y="817" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" direction="ltr">7</text>
+<text x="900" y="844" text-anchor="end" fill="#0b4a44" font-size="27" font-weight="700">ثابت ومرن</text>
+<rect x="860" y="856" width="88" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="904.0" y="882" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Static</text>
+<rect x="774" y="856" width="78" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="813.0" y="882" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Array</text>
+<rect x="668" y="856" width="98" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="717.0" y="882" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Dynamic</text>
+<rect x="541" y="856" width="119" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="600.5" y="882" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">ArrayList</text>
+<rect x="393" y="856" width="140" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="463.0" y="882" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Linked List</text>
+<rect x="40" y="925" width="920" height="99" rx="16" fill="#ffffff" stroke="#dbe7e4" stroke-width="2"/>
+<rect x="914" y="913" width="46" height="26" rx="8" fill="#0b4a44"/>
+<text x="937" y="932" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" direction="ltr">8</text>
+<text x="900" y="959" text-anchor="end" fill="#0b4a44" font-size="27" font-weight="700">التجانس</text>
+<rect x="808" y="971" width="140" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="878.0" y="997" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Homogeneous</text>
+<rect x="618" y="971" width="182" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="709.0" y="997" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Non-homogeneous</text>
+<rect x="40" y="1040" width="920" height="99" rx="16" fill="#ffffff" stroke="#dbe7e4" stroke-width="2"/>
+<rect x="914" y="1028" width="46" height="26" rx="8" fill="#0b4a44"/>
+<text x="937" y="1047" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" direction="ltr">9</text>
+<text x="900" y="1074" text-anchor="end" fill="#0b4a44" font-size="27" font-weight="700">الخصائص</text>
+<rect x="808" y="1086" width="140" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="878.0" y="1112" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Correctness</text>
+<rect x="618" y="1086" width="182" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="709.0" y="1112" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Time Complexity</text>
+<rect x="418" y="1086" width="192" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="514.0" y="1112" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Space Complexity</text>
+<rect x="40" y="1155" width="920" height="99" rx="16" fill="#ffffff" stroke="#dbe7e4" stroke-width="2"/>
+<rect x="914" y="1143" width="46" height="26" rx="8" fill="#0b4a44"/>
+<text x="937" y="1162" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" direction="ltr">10</text>
+<text x="900" y="1189" text-anchor="end" fill="#0b4a44" font-size="27" font-weight="700">المصطلحات</text>
+<rect x="881" y="1201" width="67" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="914.5" y="1227" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Data</text>
+<rect x="785" y="1201" width="88" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="829.0" y="1227" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Record</text>
+<rect x="710" y="1201" width="67" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="743.5" y="1227" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">File</text>
+<rect x="614" y="1201" width="88" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="658.0" y="1227" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Entity</text>
+<rect x="487" y="1201" width="119" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="546.5" y="1227" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Attribute</text>
+<rect x="40" y="1270" width="920" height="99" rx="16" fill="#ffffff" stroke="#dbe7e4" stroke-width="2"/>
+<rect x="914" y="1258" width="46" height="26" rx="8" fill="#0b4a44"/>
+<text x="937" y="1277" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" direction="ltr">11</text>
+<text x="900" y="1304" text-anchor="end" fill="#0b4a44" font-size="27" font-weight="700">العمليات</text>
+<rect x="839" y="1316" width="109" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="893.5" y="1342" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Traverse</text>
+<rect x="743" y="1316" width="88" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="787.0" y="1342" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Insert</text>
+<rect x="647" y="1316" width="88" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="691.0" y="1342" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Delete</text>
+<rect x="551" y="1316" width="88" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="595.0" y="1342" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Search</text>
+<rect x="476" y="1316" width="67" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="509.5" y="1342" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Sort</text>
+<rect x="370" y="1316" width="98" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="419.0" y="1342" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Destroy</text>
+<rect x="40" y="1385" width="920" height="99" rx="16" fill="#ffffff" stroke="#dbe7e4" stroke-width="2"/>
+<rect x="914" y="1373" width="46" height="26" rx="8" fill="#0b4a44"/>
+<text x="937" y="1392" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" direction="ltr">12</text>
+<text x="900" y="1419" text-anchor="end" fill="#0b4a44" font-size="27" font-weight="700">التعقيد</text>
+<rect x="881" y="1431" width="67" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="914.5" y="1457" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">O(1)</text>
+<rect x="764" y="1431" width="109" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="818.5" y="1457" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">O(log n)</text>
+<rect x="689" y="1431" width="67" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="722.5" y="1457" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">O(n)</text>
+<rect x="593" y="1431" width="88" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="637.0" y="1457" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">O(n^2)</text>
+<rect x="227" y="1431" width="358" height="38" rx="10" fill="#e9f4f1" stroke="#cfe4df" stroke-width="1.5"/>
+<text x="406.0" y="1457" text-anchor="middle" fill="#0e6b5e" font-size="20" direction="ltr">Binary Search needs sorted array</text>
+</svg>
