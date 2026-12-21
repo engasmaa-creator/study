@@ -279,7 +279,7 @@ function renderChapter(cid, chId, tab){
     '<div class="qtext en">'+esc(q.q)+'</div>'+
     '<div class="opts">'+opts+'</div>'+fb+'</div>';
   $("btnPrev").disabled = pos === 0;
-  $("btnNext").disabled = pos >= idxList.length-1;
+  $("btnNext").disabled = (pos >= idxList.length-1) && !(onlyWrong && solved[rk(key, qi)]);
   document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ location.hash = "#/c/"+cid+"/"+chId+(b.dataset.tab==="p"?"/p":""); });
   document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
     const pick = +b.dataset.opt;
