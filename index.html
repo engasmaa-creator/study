@@ -83,7 +83,11 @@ body{font-size:19px;line-height:1.85;padding-bottom:132px}
 header{padding:14px 18px 16px;box-shadow:0 3px 16px rgba(11,74,68,.18)}
 .htitle{font-size:19px;letter-spacing:.2px}
 .hsub{font-size:13.5px;margin-top:3px}
-.score{font-size:13px;gap:8px}
+.score{font-size:13px;gap:8px;flex-wrap:wrap}
+.exitwrong{cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:var(--brand);background:#fff;border:1px solid #8fe3c6;border-radius:999px;padding:4px 12px;white-space:nowrap}
+.exitwrong:hover{background:#e9f4f1}
+.exitwrong:focus-visible{outline:3px solid #8fe3c6;outline-offset:2px}
+@media(max-width:520px){.score{max-width:68%;justify-content:flex-end}.exitwrong{font-size:12px;padding:3px 9px}}
 .pill{padding:4px 12px}
 .pillx{cursor:pointer;font:inherit;color:inherit;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 12px}
 .pillx.on{background:#ffd9d9;color:#8a1c1c;border-color:#f3b4b4;font-weight:700}
@@ -245,7 +249,8 @@ function renderChapter(cid, chId, tab){
   cur = {cid:cid, chId:chId, tab:tab, key:key, list:list, idxList:idxList, pos:pos, qi:qi, onlyWrong:onlyWrong};
   $("score").innerHTML = '<span class="pill">✔ '+okCount+'</span>' +
     ((noCount > 0 || onlyWrong) ? '<button type="button" class="pillx'+(onlyWrong?" on":"")+'" id="xonly" title="اعرضي الأسئلة الغلط بس">✘ '+noCount+'</button>'
-                 : '<span class="pill">✘ 0</span>');
+                 : '<span class="pill">✘ 0</span>') +
+    (onlyWrong ? '<button type="button" class="exitwrong" id="exitWrong">رجوع لكل الأسئلة</button>' : '');
   $("barwrap").style.display = "block";
   $("bar").style.width = (idxList.length ? Math.round(((pos+1)/idxList.length)*100) : 0) + "%";
   const tabs = hasP
@@ -293,6 +298,8 @@ function renderChapter(cid, chId, tab){
   });
   const xb = document.getElementById("xonly");
   if (xb) xb.onclick = ()=>{ leaveQuestion(cur); store.filter[key] = !store.filter[key]; store.pos[onlyWrong ? key : key + "|x"] = 0; save(); renderChapter(cid, chId, tab); };
+  const exit = document.getElementById("exitWrong");
+  if (exit) exit.onclick = ()=>{ leaveQuestion(cur); store.filter[key] = false; store.pos[key] = 0; save(); renderChapter(cid, chId, tab); };
   const rb = document.getElementById("revealBtn");
   if (rb) rb.onclick = ()=>{ answers[qi] = 0; save(); renderChapter(cid, chId, tab); };
 }
