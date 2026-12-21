@@ -156,6 +156,25 @@ try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) { 
 if (!store.ans) store.ans = {};
 if (!store.pos) store.pos = {};
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+/* ---- وضع "غلط بس": إجابات المحاولة الجديدة في الذاكرة بس، مش متخزنة ---- */
+let retry = {}, solved = {};
+function rk(key, qi){ return key + "#" + qi; }
+function leaveQuestion(c){
+  if (!c) return;
+  Object.keys(solved).forEach(function(k){
+    if (k.indexOf(c.key + "#") !== 0) return;
+    const qi = +k.slice(c.key.length + 1);
+    const q = c.list[qi];
+    if (q && !q.fill){
+      if (!store.ans[c.key]) store.ans[c.key] = {};
+      store.ans[c.key][qi] = ansOf(q);
+    }
+    delete solved[k]; delete retry[k];
+  });
+  Object.keys(retry).forEach(function(k){ if (k.indexOf(c.key + "#") === 0) delete retry[k]; });
+  save();
+}
+let cur = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 function findCourse(id){ return DATA.courses.filter(c=>c.id===id)[0]; }
@@ -215,7 +234,7 @@ function renderChapter(cid, chId, tab){
   $("hsub").textContent = ch.name;
   $("bottom").style.display = list.length ? "flex" : "none";
   let okCount = 0, noCount = 0; const wrongIdx = [];
-  list.forEach((x,i)=>{ if (x.fill) return; const v = answers[i]; if (v === undefined) return; if (v === ansOf(x)) okCount++; else { noCount++; wrongIdx.push(i); } });
+  list.forEach((x,i)=>{ if (x.fill) return; const v = answers[i]; if (v === undefined) return; if (v === ansOf(x)) { okCount++; return; } wrongIdx.push(i); if (solved[rk(key,i)]) okCount++; else noCount++; });
   let onlyWrong = !!store.filter[key] && wrongIdx.length > 0;
   if (store.filter[key] && wrongIdx.length === 0) { store.filter[key] = false; save(); }
   const idxList = onlyWrong ? wrongIdx.slice() : list.map(function(_,i){ return i; });
@@ -223,8 +242,9 @@ function renderChapter(cid, chId, tab){
   if (!store.pos[pkey]) store.pos[pkey] = 0;
   let pos = Math.min(store.pos[pkey], Math.max(idxList.length-1,0));
   const qi = idxList.length ? idxList[pos] : 0;
+  cur = {cid:cid, chId:chId, tab:tab, key:key, list:list, idxList:idxList, pos:pos, qi:qi, onlyWrong:onlyWrong};
   $("score").innerHTML = '<span class="pill">✔ '+okCount+'</span>' +
-    (noCount > 0 ? '<button type="button" class="pillx'+(onlyWrong?" on":"")+'" id="xonly" title="اعرضي الأسئلة الغلط بس">✘ '+noCount+'</button>'
+    ((noCount > 0 || onlyWrong) ? '<button type="button" class="pillx'+(onlyWrong?" on":"")+'" id="xonly" title="اعرضي الأسئلة الغلط بس">✘ '+noCount+'</button>'
                  : '<span class="pill">✘ 0</span>');
   $("barwrap").style.display = "block";
   $("bar").style.width = (idxList.length ? Math.round(((pos+1)/idxList.length)*100) : 0) + "%";
@@ -232,16 +252,22 @@ function renderChapter(cid, chId, tab){
     ? '<div class="tabs"><button class="tab '+(tab==="q"?"on":"")+'" data-tab="q">أسئلة الشابتر</button><button class="tab '+(tab==="p"?"on":"")+'" data-tab="p">'+(ch.ptitle||"Tracing")+'</button></div>'
     : '';
   const sumHtml = "";
-  if (!list.length){ $("main").innerHTML = sumHtml + tabs + '<div class="card"><div class="empty">—</div></div>'; return; }
-  if (!idxList.length){ $("main").innerHTML = sumHtml + tabs + '<div class="card"><div class="empty">—</div></div>'; return; }
+  if (!list.length){ cur = null; $("main").innerHTML = sumHtml + tabs + '<div class="card"><div class="empty">—</div></div>'; return; }
+  if (!idxList.length){ cur = null; $("main").innerHTML = sumHtml + tabs + '<div class="card"><div class="empty">—</div></div>'; return; }
   const q = list[qi];
-  const chosen = answers[qi];
+  const wrongMode = onlyWrong && !q.fill;
+  const chosen = wrongMode ? retry[rk(key, qi)] : answers[qi];
   const answered = chosen !== undefined;
+  const tryAgain = wrongMode && answered && chosen !== ansOf(q);
   const opts = q.fill ? (answered ? "" : '<button class="btn primary" id="revealBtn" type="button">اعرضي الإجابة</button>')
     : optsOf(q).map((o,i)=>{
     let cls = "opt";
-    if (answered){ if (i === ansOf(q)) cls += " ok"; else if (i === chosen) cls += " no"; }
-    return '<button class="'+cls+'" data-opt="'+i+'" type="button" '+(answered?"disabled":"")+'><span class="lab">'+String.fromCharCode(65+i)+'</span><span class="en" style="flex:1">'+esc(o)+'</span></button>';
+    if (answered){
+      if (i === chosen) cls += (chosen === ansOf(q) ? " ok" : " no");
+      else if (!wrongMode && i === ansOf(q)) cls += " ok";
+    }
+    const lock = answered && !tryAgain;
+    return '<button class="'+cls+'" data-opt="'+i+'" type="button" '+(lock?"disabled":"")+'><span class="lab">'+String.fromCharCode(65+i)+'</span><span class="en" style="flex:1">'+esc(o)+'</span></button>';
   }).join("");
   const codeBlock = q.code ? '<pre class="code">'+esc(q.code)+'</pre>' : "";
   const fb = !answered ? "" : (q.fill
@@ -256,19 +282,25 @@ function renderChapter(cid, chId, tab){
   $("btnNext").disabled = pos >= idxList.length-1;
   document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ location.hash = "#/c/"+cid+"/"+chId+(b.dataset.tab==="p"?"/p":""); });
   document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const pick = +b.dataset.opt;
+    if (wrongMode){
+      retry[rk(key, qi)] = pick;
+      if (pick === ansOf(q)) solved[rk(key, qi)] = true;
+      renderChapter(cid, chId, tab); return;
+    }
     if (answers[qi] !== undefined) return;
-    answers[qi] = +b.dataset.opt; save(); renderChapter(cid, chId, tab);
+    answers[qi] = pick; save(); renderChapter(cid, chId, tab);
   });
   const xb = document.getElementById("xonly");
-  if (xb) xb.onclick = ()=>{ store.filter[key] = !store.filter[key]; store.pos[onlyWrong ? key : key + "|x"] = 0; save(); renderChapter(cid, chId, tab); };
+  if (xb) xb.onclick = ()=>{ leaveQuestion(cur); store.filter[key] = !store.filter[key]; store.pos[onlyWrong ? key : key + "|x"] = 0; save(); renderChapter(cid, chId, tab); };
   const rb = document.getElementById("revealBtn");
   if (rb) rb.onclick = ()=>{ answers[qi] = 0; save(); renderChapter(cid, chId, tab); };
 }
 function ansOf(q){ return q.tf ? (q.a ? 1 : 0) : q.a; }
 function optsOf(q){ return q.tf ? ["True","False"] : (q.o||[]); }
-window.addEventListener("hashchange", ()=>{ const r = route(); if (r.view==="hub") renderHub(); else if (r.view==="course") renderCourse(r.cid); else renderChapter(r.cid, r.ch, r.tab); window.scrollTo(0,0); });
-$("btnPrev").onclick = ()=>{ const r = route(); if (r.view!=="chapter") return; const key=qKey(r.cid,r.ch,r.tab); const pk=(store.filter&&store.filter[key])?key+"|x":key; store.pos[pk]=Math.max(0,(store.pos[pk]||0)-1); save(); renderChapter(r.cid,r.ch,r.tab); };
-$("btnNext").onclick = ()=>{ const r = route(); if (r.view!=="chapter") return; const key=qKey(r.cid,r.ch,r.tab); const pk=(store.filter&&store.filter[key])?key+"|x":key; store.pos[pk]=(store.pos[pk]||0)+1; save(); renderChapter(r.cid,r.ch,r.tab); };
+window.addEventListener("hashchange", ()=>{ leaveQuestion(cur); cur = null; const r = route(); if (r.view==="hub") renderHub(); else if (r.view==="course") renderCourse(r.cid); else renderChapter(r.cid, r.ch, r.tab); window.scrollTo(0,0); });
+$("btnPrev").onclick = ()=>{ const r = route(); if (r.view!=="chapter") return; const key=qKey(r.cid,r.ch,r.tab); const pk=(store.filter&&store.filter[key])?key+"|x":key; leaveQuestion(cur); store.pos[pk]=Math.max(0,(store.pos[pk]||0)-1); save(); renderChapter(r.cid,r.ch,r.tab); };
+$("btnNext").onclick = ()=>{ const r = route(); if (r.view!=="chapter") return; const key=qKey(r.cid,r.ch,r.tab); const pk=(store.filter&&store.filter[key])?key+"|x":key; const wasSolved = !!(cur && cur.onlyWrong && solved[rk(cur.key, cur.qi)]); leaveQuestion(cur); if (!wasSolved) store.pos[pk]=(store.pos[pk]||0)+1; save(); renderChapter(r.cid,r.ch,r.tab); };
 const r0 = route();
 if (r0.view==="hub") renderHub(); else if (r0.view==="course") renderCourse(r0.cid); else renderChapter(r0.cid, r0.ch, r0.tab);
 </script>
