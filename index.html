@@ -124,6 +124,17 @@ main{max-width:860px;padding:20px 16px 0}
 pre.code{font-size:15px;padding:16px;border-radius:14px}
 .back{padding:7px 14px;font-size:14px}
 
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.fchip{border:1px solid var(--line);background:#fff;color:var(--brand);border-radius:999px;padding:6px 12px;font-family:inherit;font-size:14.5px;font-weight:600;cursor:pointer;line-height:1.4}
+.fchip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.fchip .cnt{font-size:12px;opacity:.75;margin-right:3px}
+.lvl{border-radius:999px;padding:1px 10px;font-size:12px;border:1px solid}
+.lvl.easy{background:#e6f5ec;color:#1d7a4c;border-color:#bfe6cd}
+.lvl.medium{background:#fff6e0;color:#8a5a00;border-color:#f0d9a6}
+.lvl.hard{background:#fdecea;color:#b3261e;border-color:#f3c9c5}
+pre.ans{background:#f4fbf9;border:1px solid #bfe0d8;border-radius:12px;padding:12px;margin:8px 0 10px;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;line-height:1.6;color:#10222b}
+.hint{font-size:14px;color:var(--muted);margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -143,8 +154,8 @@ pre.code{font-size:15px;padding:16px;border-radius:14px}
   <button class="btn primary" id="btnNext" type="button">التالي</button>
 </div>
 <script>window.__PARTS=[];</script>
-<script src="p-dsv2-1.js?v=3"></script>
-<script src="p-dsv2-2.js?v=2"></script>
+<script src="p-dsv2-1.js?v=4"></script>
+<script src="p-dsv2-2.js?v=3"></script>
 <script src="p-algov2-1.js?v=2"></script>
 <script src="p-algov2-2.js?v=2"></script>
 <script src="p-linearv2-1.js?v=2"></script>
@@ -154,13 +165,14 @@ pre.code{font-size:15px;padding:16px;border-radius:14px}
 <script src="p-hr.js?v=13"></script>
 <script>
 const DATA = {courses: (function(){var byId={},order=[];window.__PARTS.flatMap(function(p){return p.courses;}).forEach(function(c){if(byId[c.id]){byId[c.id].chapters=(byId[c.id].chapters||[]).concat(c.chapters||[]);}else{byId[c.id]=c;order.push(c);}});return order;})()};
-const KEY = "study_v1";
+const KEY = "study_v2";
 let store = {};
 try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) { store = {}; }
 if (!store.ans) store.ans = {};
 if (!store.pos) store.pos = {};
+if (!store.tf) store.tf = {};
+if (!store.lf) store.lf = {};
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
-/* ---- وضع "غلط بس": إجابات المحاولة الجديدة في الذاكرة بس، مش متخزنة ---- */
 let retry = {}, solved = {};
 function rk(key, qi){ return key + "#" + qi; }
 function leaveQuestion(c){
@@ -223,17 +235,22 @@ function renderCourse(cid){
   }).join("");
   $("main").innerHTML = rows || '<div class="empty">—</div>';
 }
-function qKey(cid, ch, tab){ return cid+"/"+ch+"/"+tab; }
-function renderChapter(cid, chId, tab){
+function qKey(cid, ch){ return cid+"/"+ch+"/q"; }
+function qType(q){ return q.type || (q.tf !== undefined ? "tf" : "mcq"); }
+const TYPE_LABEL = {mcq:"MCQ", trace:"Trace", error:"Find the error", write:"Write code", tf:"True/False"};
+const TYPE_ORDER = ["mcq","trace","error","write","tf"];
+const LEVEL_LABEL = {easy:"سهل", medium:"متوسط", hard:"صعب"};
+const LEVEL_ORDER = ["easy","medium","hard"];
+function renderChapter(cid, chId){
   const c = findCourse(cid);
   const ch = c && findChapter(c, chId);
   if (!ch){ location.hash = ""; return; }
-  const hasP = (ch.p||[]).length > 0;
-  if (tab === "p" && !hasP) tab = "q";
-  const list = (tab === "p") ? (ch.p||[]) : (ch.q||[]);
-  const key = qKey(cid, chId, tab);
+  const list = ch.q || [];
+  const key = qKey(cid, chId);
   const answers = store.ans[key] || (store.ans[key] = {});
   if (!store.filter) store.filter = {};
+  if (!store.tf) store.tf = {};
+  if (!store.lf) store.lf = {};
   $("htitle").textContent = c.name + " · " + ch.n;
   $("hsub").textContent = ch.name;
   $("bottom").style.display = list.length ? "flex" : "none";
@@ -241,24 +258,45 @@ function renderChapter(cid, chId, tab){
   list.forEach((x,i)=>{ if (x.fill) return; const v = answers[i]; if (v === undefined) return; if (v === ansOf(x)) { okCount++; return; } wrongIdx.push(i); if (solved[rk(key,i)]) okCount++; else noCount++; });
   let onlyWrong = !!store.filter[key] && wrongIdx.length > 0;
   if (store.filter[key] && wrongIdx.length === 0) { store.filter[key] = false; save(); }
-  const idxList = onlyWrong ? wrongIdx.slice() : list.map(function(_,i){ return i; });
-  const pkey = onlyWrong ? key + "|x" : key;
+  const presentTypes = TYPE_ORDER.filter(t=>list.some(q=>qType(q)===t));
+  const hasLevels = list.some(q=>q.level);
+  let selType = store.tf[key] || "all";
+  if (selType !== "all" && presentTypes.indexOf(selType) < 0) selType = "all";
+  let selLevel = store.lf[key] || "all";
+  if (!hasLevels || (selLevel !== "all" && LEVEL_ORDER.indexOf(selLevel) < 0)) selLevel = "all";
+  const idxList = [];
+  list.forEach((q,i)=>{
+    if (onlyWrong && wrongIdx.indexOf(i) < 0) return;
+    if (selType !== "all" && qType(q) !== selType) return;
+    if (selLevel !== "all" && q.level !== selLevel) return;
+    idxList.push(i);
+  });
+  const pkey = key + "|" + selType + "|" + selLevel + (onlyWrong ? "|x" : "");
   if (!store.pos[pkey]) store.pos[pkey] = 0;
   let pos = Math.min(store.pos[pkey], Math.max(idxList.length-1,0));
   const qi = idxList.length ? idxList[pos] : 0;
-  cur = {cid:cid, chId:chId, tab:tab, key:key, list:list, idxList:idxList, pos:pos, qi:qi, onlyWrong:onlyWrong};
+  cur = {cid:cid, chId:chId, key:key, list:list, idxList:idxList, pos:pos, qi:qi, onlyWrong:onlyWrong, pkey:pkey};
   $("score").innerHTML = '<span class="pill">✔ '+okCount+'</span>' +
     ((noCount > 0 || onlyWrong) ? '<button type="button" class="pillx'+(onlyWrong?" on":"")+'" id="xonly" title="اعرضي الأسئلة الغلط بس">✘ '+noCount+'</button>'
                  : '<span class="pill">✘ 0</span>') +
     (onlyWrong ? '<button type="button" class="exitwrong" id="exitWrong">رجوع لكل الأسئلة</button>' : '');
   $("barwrap").style.display = "block";
   $("bar").style.width = (idxList.length ? Math.round(((pos+1)/idxList.length)*100) : 0) + "%";
-  const tabs = hasP
-    ? '<div class="tabs"><button class="tab '+(tab==="q"?"on":"")+'" data-tab="q">أسئلة الشابتر</button><button class="tab '+(tab==="p"?"on":"")+'" data-tab="p">'+(ch.ptitle||"Tracing")+'</button></div>'
-    : '';
-  const sumHtml = "";
-  if (!list.length){ cur = null; $("main").innerHTML = sumHtml + tabs + '<div class="card"><div class="empty">—</div></div>'; return; }
-  if (!idxList.length){ cur = null; $("main").innerHTML = sumHtml + tabs + '<div class="card"><div class="empty">—</div></div>'; return; }
+  let chips = "";
+  if (presentTypes.length > 1){
+    chips += '<div class="chips">' + ["all"].concat(presentTypes).map(function(t){
+      const n = t === "all" ? list.length : list.filter(function(q){ return qType(q) === t; }).length;
+      return '<button type="button" class="fchip'+(selType===t?' on':'')+'" data-type="'+t+'">'+(t==="all"?"الكل":TYPE_LABEL[t])+' <span class="cnt">'+n+'</span></button>';
+    }).join("") + '</div>';
+  }
+  if (hasLevels){
+    chips += '<div class="chips">' + ["all"].concat(LEVEL_ORDER).map(function(lv){
+      const n = lv === "all" ? list.length : list.filter(function(q){ return q.level === lv; }).length;
+      return '<button type="button" class="fchip'+(selLevel===lv?' on':'')+'" data-level="'+lv+'">'+(lv==="all"?"كل المستويات":LEVEL_LABEL[lv])+' <span class="cnt">'+n+'</span></button>';
+    }).join("") + '</div>';
+  }
+  if (!list.length){ cur = null; $("main").innerHTML = chips + '<div class="card"><div class="empty">—</div></div>'; return; }
+  if (!idxList.length){ cur = null; $("main").innerHTML = chips + '<div class="card"><div class="empty">مفيش أسئلة في الفلتر ده.</div></div>'; bindChips(cid, chId, key); return; }
   const q = list[qi];
   const wrongMode = onlyWrong && !q.fill;
   const chosen = wrongMode ? retry[rk(key, qi)] : answers[qi];
@@ -275,41 +313,62 @@ function renderChapter(cid, chId, tab){
     return '<button class="'+cls+'" data-opt="'+i+'" type="button" '+(lock?"disabled":"")+'><span class="lab">'+String.fromCharCode(65+i)+'</span><span class="en" style="flex:1">'+esc(o)+'</span></button>';
   }).join("");
   const codeBlock = q.code ? '<pre class="code">'+esc(q.code)+'</pre>' : "";
-  const fb = !answered ? "" : (q.fill
-    ? '<div class="fb show ok"><div class="v en" style="direction:ltr">'+esc(q.a)+'</div><div class="why">'+esc(q.w)+'</div></div>'
-    : '<div class="fb show '+(chosen===ansOf(q)?"ok":"no")+'"><div class="v">'+(chosen===ansOf(q)?"صح":"غلط")+'</div><div class="why">'+esc(q.w)+'</div></div>');
-  $("main").innerHTML = sumHtml + tabs +
-    '<div class="card"><div class="qtop"><span class="badge" dir="ltr">'+(pos+1)+' / '+idxList.length+'</span>'+(onlyWrong?'<span class="chipfilter">غلط بس</span>':'')+(q.t?'<span class="badge en">'+esc(q.t)+'</span>':'')+'</div>'+
+  let fb = "";
+  if (answered){
+    if (q.fill){
+      fb = '<div class="fb show ok"><div class="v">الإجابة النموذجية</div><pre class="ans">'+esc(q.a)+'</pre><div class="why">'+esc(q.w)+'</div></div>';
+    } else {
+      fb = '<div class="fb show '+(chosen===ansOf(q)?"ok":"no")+'"><div class="v">'+(chosen===ansOf(q)?"صح":"غلط")+'</div><div class="why">'+esc(q.w)+'</div></div>';
+    }
+  }
+  const tp = qType(q);
+  const hint = (tp === "write" && !answered) ? '<div class="hint">اكتبي الكود بنفسك الأول (في دماغك أو على ورقة) وبعدين اعرضي الإجابة.</div>' : '';
+  $("main").innerHTML = chips +
+    '<div class="card"><div class="qtop"><span class="badge" dir="ltr">'+(pos+1)+' / '+idxList.length+'</span>'+(onlyWrong?'<span class="chipfilter">غلط بس</span>':'')+
+    '<span class="badge">'+TYPE_LABEL[tp]+'</span>'+(q.level?'<span class="lvl '+q.level+'">'+LEVEL_LABEL[q.level]+'</span>':'')+
+    (q.t?'<span class="badge en">'+esc(q.t)+'</span>':'')+'</div>'+
     codeBlock +
     '<div class="qtext en">'+esc(q.q)+'</div>'+
+    hint +
     '<div class="opts">'+opts+'</div>'+fb+'</div>';
+  bindChips(cid, chId, key);
   $("btnPrev").disabled = pos === 0;
   $("btnNext").disabled = (pos >= idxList.length-1) && !(onlyWrong && solved[rk(key, qi)]);
-  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ location.hash = "#/c/"+cid+"/"+chId+(b.dataset.tab==="p"?"/p":""); });
   document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
     const pick = +b.dataset.opt;
     if (wrongMode){
       retry[rk(key, qi)] = pick;
       if (pick === ansOf(q)) solved[rk(key, qi)] = true;
-      renderChapter(cid, chId, tab); return;
+      renderChapter(cid, chId); return;
     }
     if (answers[qi] !== undefined) return;
-    answers[qi] = pick; save(); renderChapter(cid, chId, tab);
+    answers[qi] = pick; save(); renderChapter(cid, chId);
   });
   const xb = document.getElementById("xonly");
-  if (xb) xb.onclick = ()=>{ leaveQuestion(cur); store.filter[key] = !store.filter[key]; store.pos[onlyWrong ? key : key + "|x"] = 0; save(); renderChapter(cid, chId, tab); };
+  if (xb) xb.onclick = ()=>{ leaveQuestion(cur); store.filter[key] = !store.filter[key]; save(); renderChapter(cid, chId); };
   const exit = document.getElementById("exitWrong");
-  if (exit) exit.onclick = ()=>{ leaveQuestion(cur); store.filter[key] = false; store.pos[key] = 0; save(); renderChapter(cid, chId, tab); };
+  if (exit) exit.onclick = ()=>{ leaveQuestion(cur); store.filter[key] = false; save(); renderChapter(cid, chId); };
   const rb = document.getElementById("revealBtn");
-  if (rb) rb.onclick = ()=>{ answers[qi] = 0; save(); renderChapter(cid, chId, tab); };
+  if (rb) rb.onclick = ()=>{ answers[qi] = 0; save(); renderChapter(cid, chId); };
+}
+function bindChips(cid, chId, key){
+  document.querySelectorAll(".fchip").forEach(function(b){
+    b.onclick = function(){
+      leaveQuestion(cur);
+      if (b.dataset.type !== undefined) store.tf[key] = b.dataset.type;
+      if (b.dataset.level !== undefined) store.lf[key] = b.dataset.level;
+      save();
+      renderChapter(cid, chId);
+    };
+  });
 }
 function ansOf(q){ return q.tf ? (q.a ? 1 : 0) : q.a; }
 function optsOf(q){ return q.tf ? ["True","False"] : (q.o||[]); }
-window.addEventListener("hashchange", ()=>{ leaveQuestion(cur); cur = null; const r = route(); if (r.view==="hub") renderHub(); else if (r.view==="course") renderCourse(r.cid); else renderChapter(r.cid, r.ch, r.tab); window.scrollTo(0,0); });
-$("btnPrev").onclick = ()=>{ const r = route(); if (r.view!=="chapter") return; const key=qKey(r.cid,r.ch,r.tab); const pk=(store.filter&&store.filter[key])?key+"|x":key; leaveQuestion(cur); store.pos[pk]=Math.max(0,(store.pos[pk]||0)-1); save(); renderChapter(r.cid,r.ch,r.tab); };
-$("btnNext").onclick = ()=>{ const r = route(); if (r.view!=="chapter") return; const key=qKey(r.cid,r.ch,r.tab); const pk=(store.filter&&store.filter[key])?key+"|x":key; const wasSolved = !!(cur && cur.onlyWrong && solved[rk(cur.key, cur.qi)]); leaveQuestion(cur); if (!wasSolved) store.pos[pk]=(store.pos[pk]||0)+1; save(); renderChapter(r.cid,r.ch,r.tab); };
+window.addEventListener("hashchange", ()=>{ leaveQuestion(cur); cur = null; const r = route(); if (r.view==="hub") renderHub(); else if (r.view==="course") renderCourse(r.cid); else renderChapter(r.cid, r.ch); window.scrollTo(0,0); });
+$("btnPrev").onclick = ()=>{ const r = route(); if (r.view!=="chapter") return; leaveQuestion(cur); const pk = cur ? cur.pkey : qKey(r.cid,r.ch); store.pos[pk]=Math.max(0,(store.pos[pk]||0)-1); save(); renderChapter(r.cid,r.ch); };
+$("btnNext").onclick = ()=>{ const r = route(); if (r.view!=="chapter") return; const wasSolved = !!(cur && cur.onlyWrong && solved[rk(cur.key, cur.qi)]); const pk = cur ? cur.pkey : qKey(r.cid,r.ch); leaveQuestion(cur); if (!wasSolved) store.pos[pk]=(store.pos[pk]||0)+1; save(); renderChapter(r.cid,r.ch); };
 const r0 = route();
-if (r0.view==="hub") renderHub(); else if (r0.view==="course") renderCourse(r0.cid); else renderChapter(r0.cid, r0.ch, r0.tab);
+if (r0.view==="hub") renderHub(); else if (r0.view==="course") renderCourse(r0.cid); else renderChapter(r0.cid, r0.ch);
 </script>
 </body>
 </html>
