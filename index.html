@@ -154,8 +154,8 @@ pre.ans{background:#f4fbf9;border:1px solid #bfe0d8;border-radius:12px;padding:1
   <button class="btn primary" id="btnNext" type="button">التالي</button>
 </div>
 <script>window.__PARTS=[];</script>
-<script src="p-dsv2-1.js?v=5"></script>
-<script src="p-dsv2-2.js?v=4"></script>
+<script src="p-dsv2-1.js?v=6"></script>
+<script src="p-dsv2-2.js?v=5"></script>
 <script src="p-algov2-1.js?v=2"></script>
 <script src="p-algov2-2.js?v=2"></script>
 <script src="p-linearv2-1.js?v=2"></script>
@@ -237,8 +237,8 @@ function renderCourse(cid){
 }
 function qKey(cid, ch){ return cid+"/"+ch+"/q"; }
 function qType(q){ return q.type || (q.tf !== undefined ? "tf" : "mcq"); }
-const TYPE_LABEL = {mcq:"MCQ", trace:"Trace", error:"Find the error", write:"Write code", tf:"True/False"};
-const TYPE_ORDER = ["mcq","trace","error","write","tf"];
+const TYPE_LABEL = {mcq:"MCQ", trace:"Trace", error:"Find the error", line:"One line of code", write:"Write program", tf:"True/False"};
+const TYPE_ORDER = ["mcq","trace","error","line","write","tf"];
 const LEVEL_LABEL = {easy:"سهل", medium:"متوسط", hard:"صعب"};
 const LEVEL_ORDER = ["easy","medium","hard"];
 function renderChapter(cid, chId){
