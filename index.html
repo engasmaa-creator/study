@@ -135,6 +135,8 @@ pre.code{font-size:15px;padding:16px;border-radius:14px}
 .lvl.hard{background:#fdecea;color:#b3261e;border-color:#f3c9c5}
 pre.ans{background:#f4fbf9;border:1px solid #bfe0d8;border-radius:12px;padding:12px;margin:8px 0 10px;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;line-height:1.6;color:#10222b}
 .hint{font-size:14px;color:var(--muted);margin:0 0 10px}
+.partlabel{font-size:13.5px;font-weight:700;color:var(--brand2);margin:2px 4px 10px;letter-spacing:.3px}
+.partlabel:not(:first-child){margin-top:22px}
 </style>
 </head>
 <body>
@@ -233,7 +235,10 @@ function renderCourse(cid){
     return has ? '<a class="crow" href="#/c/'+c.id+'/'+ch.n+'">'+inner+'<span class="chip live">متاح</span></a>'
                : '<div class="crow soon">'+inner+'<span class="chip soon">قريبًا</span></div>';
   }).join("");
-  $("main").innerHTML = rows || '<div class="empty">—</div>';
+  const theory = (cid === "ds") ? ('<div class="partlabel">النظري والأكواد</div>' +
+    '<a class="crow" href="data-structures.html"><div class="cbody"><div class="ct">Data Structures — النظري والأكواد</div><div class="ca">الشرح كامل بالكود: المقدمة، Arrays، ArrayList، Linked List، Stack، Queue، Map، Set، hashCode و equals، وكل الـ methods</div></div><span class="chip live">متاح</span></a>' +
+    '<div class="partlabel">الأسئلة</div>') : '';
+  $("main").innerHTML = theory + (rows || '<div class="empty">—</div>');
 }
 function qKey(cid, ch){ return cid+"/"+ch+"/q"; }
 function qType(q){ return q.type || (q.tf !== undefined ? "tf" : "mcq"); }
